@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Entorno virtual
+venv/
+env/
+.venv/
+ENV/
+
+# Variables de entorno (NUNCA subir al repo)
+.env
+!.env.example
+
+# Logs
+logs/*.log
+logs/*.jsonl
+
+# Base de datos local (si se usa SQLite para testing)
+*.db
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Caché
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Migraciones generadas (mantener las manuales)
+migrations/versions/__pycache__/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Datos descargados / temporales
+data/
+tmp/
+temp/
+downloads/

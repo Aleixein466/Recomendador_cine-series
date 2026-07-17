@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineAgent — Inteligencia Cinematográfica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0d1117;
+    --card: #111827;
+    --border: #1f2937;
+    --accent: #f59e0b;
+    --accent2: #ef4444;
+    --text: #f9fafb;
+    --muted: #6b7280;
+    --success: #10b981;
+    --grad: linear-gradient(135deg, #f59e0b22, #ef444411);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(8,10,15,0.95); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 3px; color: var(--accent); }
+  .logo span { color: var(--accent2); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500;
+                  letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  .nav-status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* HERO */
+  .hero {
+    margin-top: 60px; padding: 5rem 2rem 3rem;
+    background: radial-gradient(ellipse at 60% 0%, #f59e0b11 0%, transparent 70%),
+                radial-gradient(ellipse at 10% 80%, #ef444408 0%, transparent 60%);
+    text-align: center;
+  }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 7rem);
+              letter-spacing: 6px; line-height: 0.95; }
+  .hero h1 .accent { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1rem; margin-top: 1rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+  /* SEARCH */
+  .search-container { max-width: 600px; margin: 2rem auto; position: relative; }
+  .search-input {
+    width: 100%; padding: 1rem 1.5rem; padding-right: 130px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+  .search-btn {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: var(--accent); color: #000; border: none; padding: 0.55rem 1.2rem;
+    border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    letter-spacing: 0.05em; text-transform: uppercase; transition: opacity 0.2s;
+  }
+  .search-btn:hover { opacity: 0.85; }
+  .search-type { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.75rem; flex-wrap: wrap; }
+  .search-type button {
+    padding: 0.35rem 1rem; border-radius: 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+  }
+  .search-type button.active, .search-type button:hover { border-color: var(--accent); color: var(--accent); background: #f59e0b11; }
+
+  /* STATS BAR */
+  .stats-bar { display: flex; gap: 2rem; justify-content: center; padding: 2rem; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* SECTIONS */
+  .section { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 2px; }
+  .section-title .dot { color: var(--accent); }
+  .see-all { color: var(--accent); text-decoration: none; font-size: 0.8rem; font-weight: 600;
+             text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* CARDS GRID */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .card-poster {
+    width: 100%; aspect-ratio: 2/3; background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: var(--border); position: relative; overflow: hidden;
+  }
+  .card-poster img { width: 100%; height: 100%; object-fit: cover; }
+  .card-badge {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(0,0,0,0.85); color: var(--accent);
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  }
+  .card-type-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: var(--accent2); color: #fff;
+    font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;
+  }
+  .card-info { padding: 0.75rem; }
+  .card-title { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; display: flex; gap: 0.5rem; }
+  .card-rating { color: var(--accent); font-weight: 600; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .filter-btn {
+    padding: 0.4rem 1rem; border-radius: 20px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: #f59e0b11; }
+  .filter-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* AGENT STATUS */
+  .agent-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .agent-icon { font-size: 2.5rem; }
+  .agent-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .agent-info p { font-size: 0.8rem; color: var(--muted); }
+  .run-btn {
+    margin-left: auto; background: var(--accent); color: #000; border: none;
+    padding: 0.6rem 1.5rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem;
+    cursor: pointer; transition: opacity 0.2s; font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .run-btn:hover { opacity: 0.85; }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto;
+    padding: 2rem; position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem; background: var(--surface);
+    border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px;
+    border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 2px; margin-bottom: 0.5rem; }
+  .modal-meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+  .modal-ai { background: var(--surface); border-left: 3px solid var(--accent); padding: 1rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .modal-ai-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem; font-weight: 700; }
+  .modal-ai p { font-size: 0.9rem; line-height: 1.6; color: #d1d5db; }
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+
+  /* LOADING */
+  .loading { text-align: center; padding: 3rem; color: var(--muted); }
+  .spinner {
+    width: 32px; height: 32px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SEARCH RESULTS */
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .no-results { text-align: center; padding: 3rem; color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem; color: var(--muted); font-size: 0.75rem;
+    border-top: 1px solid var(--border); margin-top: 3rem;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-bar { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">CINE<span>AGENT</span></div>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Dashboard</a></li>
+    <li><a href="/?view=movies">Películas</a></li>
+    <li><a href="/?view=series">Series</a></li>
+    <li><a href="/chat">Chat IA</a></li>
+    <li><a href="/admin">Admin</a></li>
+  </ul>
+  <div class="nav-status">
+    <div class="status-dot" id="agentDot"></div>
+    <span id="agentStatusText">Agente activo</span>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>INTELIGENCIA<br><span class="accent">CINEMATOGRÁFICA</span></h1>
+  <p>Agente IA autónomo que descubre, analiza y recomienda cine y series 24/7</p>
+
+  <div class="search-container">
+    <input class="search-input" id="searchInput" type="text"
+           placeholder="Busca películas, series, géneros, actores..." />
+    <button class="search-btn" onclick="doSearch()">Buscar</button>
+  </div>
+  <div class="search-type">
+    <button class="active" onclick="setSearchType('all', this)">Todo</button>
+    <button onclick="setSearchType('movies', this)">Películas</button>
+    <button onclick="setSearchType('series', this)">Series</button>
+    <button onclick="doSemanticSearch()" style="background:#f59e0b22; border-color:var(--accent); color:var(--accent)">🤖 Búsqueda IA</button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat"><div class="stat-num" id="statMovies">—</div><div class="stat-label">Películas</div></div>
+  <div class="stat"><div class="stat-num" id="statSeries">—</div><div class="stat-label">Series</div></div>
+  <div class="stat"><div class="stat-num" id="statRecs">—</div><div class="stat-label">Recomendaciones</div></div>
+  <div class="stat"><div class="stat-num" id="statCycles">—</div><div class="stat-label">Ciclos agente</div></div>
+</div>
+
+<div class="section">
+  <!-- Agent Status Card -->
+  <div class="agent-card">
+    <div class="agent-icon">🤖</div>
+    <div class="agent-info">
+      <h3>Hermes Agent</h3>
+      <p id="agentDesc">Agente autónomo de IA · Scraping + Análisis LLM + Embeddings</p>
+    </div>
+    <button class="run-btn" id="runCycleBtn" onclick="runAgentCycle()">▶ Ejecutar Ciclo</button>
+  </div>
+
+  <!-- Search Results -->
+  <div id="searchResults" style="display:none">
+    <div class="section-header">
+      <h2 class="section-title">Resultados <span class="dot">·</span></h2>
+      <button onclick="closeSearch()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.85rem">✕ Cerrar</button>
+    </div>
+    <div class="results-grid" id="resultsGrid"></div>
+  </div>
+
+  <!-- Trending Section -->
+  <div id="mainContent">
+    <div class="section-header">
+      <h2 class="section-title">Tendencias <span class="dot">·</span></h2>
+      <a href="/?view=movies" class="see-all">Ver todo →</a>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <span class="filter-label">Filtrar:</span>
+      <button class="filter-btn active" onclick="filterContent('all', this)">Todo</button>
+      <button class="filter-btn" onclick="filterContent('movie', this)">Películas</button>
+      <button class="filter-btn" onclick="filterContent('series', this)">Series</button>
+      <button class="filter-btn" onclick="filterContent('anime', this)">Anime</button>
+    </div>
+    <div id="trendingGrid" class="cards-grid">
+      <div class="loading"><div class="spinner"></div>Cargando contenido...</div>
+    </div>
+
+    <!-- Top Rated -->
+    <div class="section-header" style="margin-top:3rem">
+      <h2 class="section-title">Mejor Valorados <span class="dot">·</span></h2>
+    </div>
+    <div id="topRatedGrid" class="cards-grid">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer>
+  CineAgent v1.0 · Powered by Hermes Agent + Ollama + PostgreSQL + pgvector · 100% Local & Gratuito
+</footer>
+
+<script>
+const API = '';
+let searchType = 'all';
+let currentFilter = 'all';
+
+function getSafeWatchUrl(item) {
+  const platform = (item.platform || '').toLowerCase();
+  const title = encodeURIComponent(item.title || '');
+  const map = {
+    'netflix': `https://www.netflix.com/search?q=${title}`,
+    'max': `https://play.max.com/search?q=${title}`,
+    'hbo max': `https://play.max.com/search?q=${title}`,
+    'disney+': `https://www.disneyplus.com/search?q=${title}`,
+    'disney plus': `https://www.disneyplus.com/search?q=${title}`,
+    'prime video': `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${title}`,
+    'amazon prime': `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${title}`,
+    'apple tv+': `https://tv.apple.com/search?term=${title}`,
+    'paramount+': `https://www.paramountplus.com/search/?term=${title}`,
+    'crunchyroll': `https://www.crunchyroll.com/search?q=${title}`,
+    'mubi': `https://mubi.com/es/search?query=${title}`,
+    'youtube': `https://www.youtube.com/results?search_query=${title}+pelicula+completa+oficial`
+  };
+  return map[platform] || (item.imdb_url || `https://www.google.com/search?q=${title}+donde+ver+legal`);
+}
+
+// ── Load Stats ──────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const data = await fetch(`${API}/api/stats`).then(r => r.json());
+    document.getElementById('statMovies').textContent = data.movies?.total ?? 0;
+    document.getElementById('statSeries').textContent = data.series?.total ?? 0;
+    document.getElementById('statRecs').textContent = data.recommendations ?? 0;
+    document.getElementById('statCycles').textContent = data.agent?.run_count ?? 0;
+
+    const running = data.agent?.is_running;
+    document.getElementById('agentDot').style.background = running ? '#f59e0b' : '#10b981';
+    document.getElementById('agentStatusText').textContent = running ? 'Agente ejecutando...' : 'Agente activo';
+    document.getElementById('agentDesc').textContent =
+      `Último ciclo: ${data.agent?.last_run ? new Date(data.agent.last_run).toLocaleString('es') : 'Aún no ejecutado'} · Ciclos: ${data.agent?.run_count ?? 0}`;
+  } catch(e) { console.error('Stats error:', e); }
+}
+
+// ── Load Trending ───────────────────────────────────────────────────────────
+async function loadTrending() {
+  try {
+    const data = await fetch(`${API}/api/recommendations/trending?limit=12`).then(r => r.json());
+    renderCards('trendingGrid', data.recommendations || []);
+  } catch(e) {
+    document.getElementById('trendingGrid').innerHTML = '<div class="no-results">No hay datos aún. Ejecuta el agente para comenzar.</div>';
+  }
+}
+
+async function loadTopRated() {
+  try {
+    const data = await fetch(`${API}/api/movies?sort=imdb_rating&limit=12`).then(r => r.json());
+    renderCards('topRatedGrid', (data.items || []).map(m => ({...m, item_type: 'movie'})));
+  } catch(e) { document.getElementById('topRatedGrid').innerHTML = ''; }
+}
+
+// ── Render Cards ────────────────────────────────────────────────────────────
+function renderCards(gridId, items) {
+  const grid = document.getElementById(gridId);
+  if (!items || items.length === 0) {
+    grid.innerHTML = '<div class="no-results" style="grid-column:1/-1">Sin resultados. Ejecuta el agente para cargar contenido.</div>';
+    return;
+  }
+
+  let filtered = currentFilter === 'all' ? items :
+    items.filter(i => {
+      if (currentFilter === 'anime') return (i.content_type || '').includes('anime');
+      if (currentFilter === 'movie') return i.item_type === 'movie' || i.content_type === 'movie';
+      if (currentFilter === 'series') return i.item_type === 'series' || i.content_type === 'series';
+      return true;
+    });
+
+  grid.innerHTML = filtered.map(item => `
+    <div class="card" onclick="openModal(${item.id}, '${item.item_type || 'movie'}')">
+      <div class="card-poster">
+        ${item.poster_url
+          ? `<img src="${item.poster_url}" alt="${item.title}" onerror="this.style.display='none'">`
+          : '🎬'}
+        <span class="card-type-badge">${item.item_type || item.content_type || 'film'}</span>
+        ${item.imdb_rating ? `<span class="card-badge">★ ${item.imdb_rating}</span>` : ''}
+      </div>
+      <div class="card-info">
+        <div class="card-title">${item.title}</div>
+        <div class="card-meta">
+          <span>${item.year || '—'}</span>
+          ${item.platform ? `<span>·</span><span>${item.platform}</span>` : ''}
+        </div>
+        ${item.genres && item.genres.length ? `<div class="card-meta">${item.genres.slice(0,2).join(' · ')}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Modal ───────────────────────────────────────────────────────────────────
+async function openModal(id, type) {
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+  overlay.classList.add('open');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+
+  try {
+    const endpoint = type === 'series' ? `/api/series/${id}` : `/api/movies/${id}`;
+    // Fallback: use recommendations trending data
+    let item;
+    try {
+      item = await fetch(`${API}${endpoint}`).then(r => r.json());
+    } catch {
+      item = { id, title: '—', item_type: type };
+    }
+
+    const recs = await fetch(`${API}/api/recommendations/${type}/${id}?limit=4`).then(r => r.json());
+
+    content.innerHTML = `
+      <div class="modal-title">${item.title || '—'}</div>
+      <div class="modal-meta">
+        ${item.year || item.year_start || ''} ${item.director ? '· Dir: ' + item.director : ''}
+        ${item.platform ? '· ' + item.platform : ''}
+        ${item.imdb_rating ? '· ★ ' + item.imdb_rating : ''}
+      </div>
+      ${item.ai_summary ? `
+        <div class="modal-ai">
+          <div class="modal-ai-label">🤖 Análisis IA (Ollama)</div>
+          <p>${item.ai_summary}</p>
+        </div>
+      ` : item.synopsis ? `<p style="color:#d1d5db;line-height:1.6;font-size:0.9rem">${item.synopsis}</p>` : ''}
+      ${item.genres && item.genres.length ? `<p style="margin-top:.75rem;color:#9ca3af;font-size:.85rem"><b>Géneros:</b> ${item.genres.join(', ')}</p>` : ''}
+      <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+        <a href="${getSafeWatchUrl(item)}" target="_blank" rel="noopener noreferrer"
+           style="background:var(--accent);color:#000;text-decoration:none;padding:.55rem .9rem;border-radius:6px;font-weight:700;font-size:.8rem">
+           Ver en plataforma legal
+        </a>
+        ${item.imdb_url ? `<a href="${item.imdb_url}" target="_blank" rel="noopener noreferrer"
+           style="border:1px solid var(--border);color:var(--text);text-decoration:none;padding:.55rem .9rem;border-radius:6px;font-size:.8rem">
+           Ficha IMDb
+        </a>` : ''}
+      </div>
+      ${(recs.recommendations || []).length > 0 ? `
+        <h4 style="font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:1.5rem;margin-bottom:0.5rem">
+          Similares · Recomendaciones IA
+        </h4>
+        <div class="rec-grid">
+          ${recs.recommendations.map(r => `
+            <div class="card" onclick="openModal(${r.id}, '${type}')">
+              <div class="card-poster">
+                ${r.poster_url ? `<img src="${r.poster_url}" alt="${r.title}">` : '🎬'}
+                ${r.similarity_score ? `<span class="card-badge">${Math.round(r.similarity_score*100)}%</span>` : ''}
+              </div>
+              <div class="card-info">
+                <div class="card-title">${r.title}</div>
+                <div class="card-meta">${r.year || '—'}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  } catch(e) {
+    content.innerHTML = `<p>Error cargando detalles.</p>`;
+  }
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+// ── Search ──────────────────────────────────────────────────────────────────
+function setSearchType(type, btn) {
+  searchType = type;
+  document.querySelectorAll('.search-type button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  showSearchResults();
+  document.getElementById('resultsGrid').innerHTML = '<div class="loading"><div class="spinner"></div>Buscando...</div>';
+  try {
+    const data = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}&limit=20`).then(r => r.json());
+    const filtered = (data.results || []).filter(r =>
+      searchType === 'all' ? true : (searchType === 'movies' ? r.item_type === 'movie' : r.item_type === 'series')
+    );
+    renderCards('resultsGrid', filtered);
+  } catch { document.getElementById('resultsGrid').innerHTML = '<div class="no-results">Error en búsqueda</div>'; }
+}
+
+async function doSemanticSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) { alert('Escribe una consulta para la búsqueda IA'); return; }
+  showSearchResults();
+  document.getElementById('resultsGrid').innerHTML = '<div class="loading"><div class="spinner"></div>🤖 Buscando con IA semántica...</div>';
+  try {
+    const data = await fetch(`${API}/api/search/semantic`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ query: q, content_type: searchType, limit: 12 })
+    }).then(r => r.json());
+    renderCards('resultsGrid', (data.results || []).map(r => ({...r, item_type: r.item_type || 'movie'})));
+  } catch { document.getElementById('resultsGrid').innerHTML = '<div class="no-results">Error en búsqueda IA. ¿Está Ollama corriendo?</div>'; }
+}
+
+function showSearchResults() {
+  document.getElementById('searchResults').style.display = 'block';
+  document.getElementById('mainContent').style.display = 'none';
+}
+
+function closeSearch() {
+  document.getElementById('searchResults').style.display = 'none';
+  document.getElementById('mainContent').style.display = 'block';
+}
+
+// ── Filters ─────────────────────────────────────────────────────────────────
+function filterContent(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadTrending();
+}
+
+// ── Agent ────────────────────────────────────────────────────────────────────
+async function runAgentCycle() {
+  const btn = document.getElementById('runCycleBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Ejecutando...';
+  try {
+    await fetch(`${API}/api/admin/run-cycle`, { method: 'POST' });
+    setTimeout(() => { loadStats(); loadTrending(); loadTopRated(); }, 3000);
+    setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Ejecutar Ciclo'; }, 10000);
+  } catch {
+    btn.disabled = false;
+    btn.textContent = '▶ Ejecutar Ciclo';
+  }
+}
+
+// ── Search on Enter ──────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+loadStats();
+loadTrending();
+loadTopRated();
+setInterval(loadStats, 15000);  // Actualizar stats cada 15s
+</script>
+</body>
+</html>

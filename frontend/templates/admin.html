@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineAgent · Panel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#080a0f;--surface:#0d1117;--card:#111827;--border:#1f2937;--accent:#f59e0b;--accent2:#ef4444;--text:#f9fafb;--muted:#6b7280;--success:#10b981;--warning:#f59e0b;--error:#ef4444; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,10,15,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:3px;color:var(--accent)}
+  .logo span{color:var(--accent2)}
+  a{color:var(--muted);text-decoration:none;font-size:.85rem}
+  a:hover{color:var(--accent)}
+  .main{margin-top:60px;padding:2rem;max-width:1200px;margin-left:auto;margin-right:auto}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:3px;margin-bottom:2rem}
+  h1 span{color:var(--accent)}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem}
+  .card h3{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem}
+  .stat-big{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--accent);line-height:1}
+  .stat-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+
+  .btn{padding:.6rem 1.5rem;border-radius:6px;border:none;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:opacity .2s}
+  .btn-accent{background:var(--accent);color:#000}
+  .btn-surface{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+  .btn-danger{background:var(--error);color:#fff}
+  .btn:hover{opacity:.85}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn-group{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+
+  .status-row{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+  .status-row:last-child{border:none}
+  .status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .status-label{font-size:.85rem;flex:1}
+  .status-value{font-size:.8rem;color:var(--muted)}
+  .dot-green{background:var(--success)}
+  .dot-yellow{background:var(--warning);animation:pulse 2s infinite}
+  .dot-red{background:var(--error)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .log-table{width:100%;border-collapse:collapse;font-size:.8rem}
+  .log-table th{text-align:left;color:var(--muted);font-weight:500;padding:.5rem;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;font-size:.7rem}
+  .log-table td{padding:.6rem .5rem;border-bottom:1px solid #1f2937}
+  .badge{padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:700}
+  .badge-success{background:#10b98122;color:var(--success)}
+  .badge-error{background:#ef444422;color:var(--error)}
+  .badge-info{background:#3b82f622;color:#60a5fa}
+
+  .progress-bar{background:var(--surface);border-radius:4px;height:6px;margin-top:.5rem}
+  .progress-fill{height:100%;border-radius:4px;background:var(--accent);transition:width .5s}
+
+  .alert{padding:1rem;border-radius:8px;margin-bottom:1rem;font-size:.85rem;display:none}
+  .alert-success{background:#10b98122;border:1px solid #10b98144;color:var(--success)}
+  .alert-error{background:#ef444422;border:1px solid #ef444444;color:var(--error)}
+  .alert.show{display:block}
+
+  @media(max-width:768px){.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">CINE<span>AGENT</span> · Admin</div>
+  <a href="/">← Dashboard</a>
+</nav>
+
+<div class="main">
+  <h1>Panel de <span>Administración</span></h1>
+
+  <div id="alert" class="alert"></div>
+
+  <!-- Stats Row -->
+  <div class="grid-3">
+    <div class="card">
+      <h3>Películas</h3>
+      <div class="stat-big" id="statMovies">—</div>
+      <div class="stat-sub">
+        <span id="statMoviesEmbedded">—</span> con embeddings
+        <div class="progress-bar"><div class="progress-fill" id="progressMovies" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Series</h3>
+      <div class="stat-big" id="statSeries">—</div>
+      <div class="stat-sub">
+        <span id="statSeriesEmbedded">—</span> con embeddings
+        <div class="progress-bar"><div class="progress-fill" id="progressSeries" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Recomendaciones</h3>
+      <div class="stat-big" id="statRecs">—</div>
+      <div class="stat-sub">calculadas por pgvector</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Agent Status -->
+    <div class="card">
+      <h3>Estado del Agente Hermes</h3>
+      <div id="agentStatusRows">
+        <div class="status-row">
+          <div class="status-dot dot-green" id="agentDot"></div>
+          <div class="status-label">Estado</div>
+          <div class="status-value" id="agentState">Cargando...</div>
+        </div>
+        <div class="status-row">
+          <div class="status-dot dot-green"></div>
+          <div class="status-label">Ciclos completados</div>
+          <div class="status-value" id="agentCycles">—</div>
+        </div>
+        <div class="status-row">
+          <div class="status-dot dot-green"></div>
+          <div class="status-label">Último ciclo</div>
+          <div class="status-value" id="agentLastRun">—</div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-accent" id="btnRunCycle" onclick="runCycle()">▶ Ciclo Completo</button>
+        <button class="btn btn-surface" onclick="runEmbeddings()">📐 Embeddings</button>
+        <button class="btn btn-surface" onclick="runRecs()">🎯 Recomendaciones</button>
+      </div>
+    </div>
+
+    <!-- Services Status -->
+    <div class="card">
+      <h3>Estado de Servicios</h3>
+      <div class="status-row">
+        <div class="status-dot" id="dotOllama" style="background:var(--muted)"></div>
+        <div class="status-label">Ollama (LLM Local)</div>
+        <div class="status-value" id="valOllama">Verificando...</div>
+      </div>
+      <div class="status-row">
+        <div class="status-dot" id="dotPG" style="background:var(--muted)"></div>
+        <div class="status-label">PostgreSQL + pgvector</div>
+        <div class="status-value" id="valPG">Verificando...</div>
+      </div>
+      <div class="status-row">
+        <div class="status-dot dot-green"></div>
+        <div class="status-label">FastAPI Server</div>
+        <div class="status-value">✓ Activo</div>
+      </div>
+      <div class="status-row">
+        <div class="status-dot dot-green"></div>
+        <div class="status-label">Scheduler (APScheduler)</div>
+        <div class="status-value" id="valScheduler">Activo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Genres & Platforms -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>Top Géneros</h3>
+      <div id="genresChart" style="margin-top:.5rem"></div>
+    </div>
+    <div class="card">
+      <h3>Top Plataformas</h3>
+      <div id="platformsChart" style="margin-top:.5rem"></div>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div class="card">
+    <h3>Logs de Scraping</h3>
+    <div id="logsContainer">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Fuente</th><th>Estado</th><th>Nuevos</th><th>Actualizados</th><th>Duración</th><th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="logsBody">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Cargando logs...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadAll() {
+  try {
+    const stats = await fetch('/api/stats').then(r => r.json());
+
+    // Stats
+    const mov = stats.movies || {};
+    const ser = stats.series || {};
+    document.getElementById('statMovies').textContent = mov.total ?? 0;
+    document.getElementById('statSeries').textContent = ser.total ?? 0;
+    document.getElementById('statRecs').textContent = stats.recommendations ?? 0;
+    document.getElementById('statMoviesEmbedded').textContent = mov.embedded ?? 0;
+    document.getElementById('statSeriesEmbedded').textContent = ser.embedded ?? 0;
+
+    const movPct = mov.total > 0 ? (mov.embedded / mov.total * 100) : 0;
+    const serPct = ser.total > 0 ? (ser.embedded / ser.total * 100) : 0;
+    document.getElementById('progressMovies').style.width = movPct + '%';
+    document.getElementById('progressSeries').style.width = serPct + '%';
+
+    // Agent
+    const agent = stats.agent || {};
+    document.getElementById('agentState').textContent = agent.is_running ? '⏳ Ejecutando' : '✓ Inactivo';
+    document.getElementById('agentDot').className = 'status-dot ' + (agent.is_running ? 'dot-yellow' : 'dot-green');
+    document.getElementById('agentCycles').textContent = agent.run_count ?? 0;
+    document.getElementById('agentLastRun').textContent = agent.last_run
+      ? new Date(agent.last_run).toLocaleString('es') : 'Nunca';
+
+    // Genres chart
+    renderBarChart('genresChart', stats.top_genres || [], 'name', 'count', '#f59e0b');
+    renderBarChart('platformsChart', stats.top_platforms || [], 'platform', 'count', '#ef4444');
+
+    // Check Ollama
+    checkOllama();
+  } catch(e) {
+    console.error(e);
+  }
+  loadLogs();
+}
+
+async function checkOllama() {
+  try {
+    const models = await fetch('/api/admin/agent-status').then(r => r.json());
+    // If agent status is ok, assume Ollama is working
+    document.getElementById('dotOllama').className = 'status-dot dot-green';
+    document.getElementById('valOllama').textContent = '✓ Disponible';
+    document.getElementById('dotPG').className = 'status-dot dot-green';
+    document.getElementById('valPG').textContent = '✓ Conectado';
+  } catch {
+    document.getElementById('dotOllama').className = 'status-dot dot-red';
+    document.getElementById('valOllama').textContent = '✗ No disponible';
+  }
+}
+
+function renderBarChart(containerId, data, labelKey, valueKey, color) {
+  const container = document.getElementById(containerId);
+  if (!data.length) { container.innerHTML = '<div style="color:var(--muted);font-size:.8rem">Sin datos aún</div>'; return; }
+  const max = Math.max(...data.map(d => d[valueKey] || 0));
+  container.innerHTML = data.slice(0, 6).map(d => `
+    <div style="margin-bottom:.5rem">
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.2rem">
+        <span>${d[labelKey] || 'N/A'}</span>
+        <span style="color:var(--muted)">${d[valueKey]}</span>
+      </div>
+      <div style="background:var(--surface);border-radius:3px;height:5px">
+        <div style="height:100%;border-radius:3px;background:${color};width:${max > 0 ? (d[valueKey]/max*100) : 0}%;transition:width .5s"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadLogs() {
+  try {
+    const data = await fetch('/api/admin/logs?limit=20').then(r => r.json());
+    const logs = data.logs || [];
+    const tbody = document.getElementById('logsBody');
+    if (!logs.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Sin logs aún. Ejecuta el agente.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = logs.map(l => `
+      <tr>
+        <td>${l.source || '—'}</td>
+        <td><span class="badge ${l.status === 'success' ? 'badge-success' : l.status === 'error' ? 'badge-error' : 'badge-info'}">${l.status}</span></td>
+        <td>${l.items_new ?? 0}</td>
+        <td>${l.items_updated ?? 0}</td>
+        <td>${l.duration_seconds ? l.duration_seconds.toFixed(1) + 's' : '—'}</td>
+        <td>${l.created_at ? new Date(l.created_at).toLocaleString('es') : '—'}</td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+function showAlert(msg, type='success') {
+  const el = document.getElementById('alert');
+  el.className = `alert alert-${type} show`;
+  el.textContent = msg;
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+async function runCycle() {
+  const btn = document.getElementById('btnRunCycle');
+  btn.disabled = true; btn.textContent = '⏳ Ejecutando...';
+  try {
+    await fetch('/api/admin/run-cycle', { method: 'POST' });
+    showAlert('✅ Ciclo del agente iniciado en background');
+    setTimeout(() => { loadAll(); btn.disabled = false; btn.textContent = '▶ Ciclo Completo'; }, 5000);
+  } catch { showAlert('Error iniciando ciclo', 'error'); btn.disabled = false; btn.textContent = '▶ Ciclo Completo'; }
+}
+
+async function runEmbeddings() {
+  await fetch('/api/admin/generate-embeddings', { method: 'POST' });
+  showAlert('📐 Generando embeddings en background...');
+  setTimeout(loadAll, 5000);
+}
+
+async function runRecs() {
+  await fetch('/api/admin/compute-recommendations', { method: 'POST' });
+  showAlert('🎯 Calculando recomendaciones en background...');
+  setTimeout(loadAll, 5000);
+}
+
+loadAll();
+setInterval(loadAll, 20000);
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+/* frontend/static/css/global.css
+   Estilos globales compartidos entre todas las páginas de CineAgent */
+
+:root {
+  --bg: #080a0f;
+  --surface: #0d1117;
+  --card: #111827;
+  --border: #1f2937;
+  --accent: #f59e0b;
+  --accent2: #ef4444;
+  --text: #f9fafb;
+  --muted: #6b7280;
+  --success: #10b981;
+  --info: #3b82f6;
+  --font: 'Inter', sans-serif;
+  --font-display: 'Bebas Neue', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+/* ── Typography helpers ─────────────────────────────────────── */
+.font-display { font-family: var(--font-display); letter-spacing: 2px; }
+.text-accent  { color: var(--accent); }
+.text-muted   { color: var(--muted); }
+.text-success { color: var(--success); }
+.text-error   { color: var(--accent2); }
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.badge-amber   { background: rgba(245,158,11,0.15); color: var(--accent); }
+.badge-green   { background: rgba(16,185,129,0.15); color: var(--success); }
+.badge-red     { background: rgba(239,68,68,0.15);  color: var(--accent2); }
+.badge-blue    { background: rgba(59,130,246,0.15); color: var(--info); }
+.badge-gray    { background: rgba(107,114,128,0.15); color: var(--muted); }
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 1.25rem; border-radius: 6px;
+  font-family: var(--font); font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; border: none; transition: opacity 0.2s, transform 0.1s;
+  text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-primary  { background: var(--accent); color: #000; }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-danger   { background: var(--accent2); color: #fff; }
+.btn:hover:not(:disabled) { opacity: 0.88; }
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.card-surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.card-hover {
+  transition: transform 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+/* ── Form elements ──────────────────────────────────────────── */
+.input {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text); padding: 0.7rem 1rem; border-radius: 8px;
+  font-family: var(--font); font-size: 0.9rem; outline: none;
+  transition: border-color 0.2s; width: 100%;
+}
+.input:focus { border-color: var(--accent); }
+.input::placeholder { color: var(--muted); }
+
+select.input {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+
+/* ── Loading states ─────────────────────────────────────────── */
+.spinner {
+  width: 28px; height: 28px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--card) 25%, var(--border) 50%, var(--card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ── Toast notifications ────────────────────────────────────── */
+#toast-container {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  z-index: 9999;
+}
+.toast {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.75rem 1.25rem;
+  font-size: 0.85rem; min-width: 220px;
+  animation: slideIn 0.3s ease;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.toast.success { border-color: var(--success); }
+.toast.error   { border-color: var(--accent2); }
+.toast.info    { border-color: var(--accent); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+/* ── Utility ────────────────────────────────────────────────── */
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-4 { gap: 1rem; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .hide-mobile { display: none !important; }
+}
+@media (min-width: 641px) {
+  .hide-desktop { display: none !important; }
+}
